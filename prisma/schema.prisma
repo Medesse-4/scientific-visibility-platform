@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PublicationStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum PublicationType {
+  DATA_ANALYSIS
+  STATISTICAL_REPORT
+  SCIENTIFIC_ARTICLE
+  COURSE_NOTE
+  PRESENTATION
+  OTHER
+}
+
+enum MessageStatus {
+  OPEN
+  CLOSED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  bio          String?
+  organization String?
+  field        String?
+  passwordHash String
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  publications Publication[]
+  comments     Comment[]
+  messages     Message[]
+}
+
+model Publication {
+  id              String            @id @default(cuid())
+  slug            String            @unique
+  title           String
+  summary         String
+  content         String
+  type            PublicationType
+  keywords        String
+  status          PublicationStatus @default(PENDING)
+  rejectionReason String?
+  coverImageUrl   String?
+  readingMinutes  Int               @default(5)
+  fileOriginalName String?
+  fileStoredName   String?          @unique
+  fileMimeType     String?
+  fileSizeBytes    Int?
+  authorId        String
+  author          User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments        Comment[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  publishedAt     DateTime?
+
+  @@index([status, publishedAt])
+  @@index([authorId, createdAt])
+  @@index([type, status])
+}
+
+model Comment {
+  id            String      @id @default(cuid())
+  body          String
+  isVisible     Boolean     @default(true)
+  authorId      String
+  author        User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  publicationId String
+  publication   Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([publicationId, createdAt])
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  subject   String
+  body      String
+  status    MessageStatus @default(OPEN)
+  senderId  String
+  sender    User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([senderId, createdAt])
+}

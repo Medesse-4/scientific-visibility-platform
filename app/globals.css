@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body {
+  @apply min-h-screen bg-[#f6f8fb] text-ink antialiased;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(20,184,166,.16), transparent 30rem),
+    radial-gradient(circle at 90% 5%, rgba(15,23,42,.10), transparent 26rem),
+    linear-gradient(180deg, #f8fafc 0%, #eef4f7 100%);
+}
+.input { @apply w-full rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 text-sm outline-none transition focus:border-accent focus:ring-4 focus:ring-teal-100; }
+.label { @apply mb-2 block text-sm font-semibold text-slate-700; }
+.card { @apply rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-2xl shadow-slate-200/80 backdrop-blur; }
+.prose-lite h2 { @apply mt-8 text-2xl font-black; }
+.prose-lite h3 { @apply mt-6 text-xl font-black; }
+.prose-lite p { @apply my-4 leading-8 text-slate-700; }
+.prose-lite ul { @apply my-4 list-disc pl-6 text-slate-700; }
+.prose-lite li { @apply my-2; }
